@@ -1,0 +1,28 @@
+:root {
+  /* Deep Telemetry Dark Theme */
+  --bg-deep: #060b14;
+  --bg-radial: #0d1b2e;
+  --surface-glass: rgba(15, 28, 48, 0.65);
+  --surface-glass-hover: rgba(22, 40, 68, 0.8);
+  --border-glass: rgba(100, 210, 255, 0.16);
+  --border-highlight: rgba(100, 210, 255, 0.38);
+
+  /* Water & Accent Palette */
+  --water-primary: #00b4d8;
+  --water-bright: #48cae4;
+  --water-glow: rgba(0, 180, 216, 0.45);
+  --water-deep: #023e8a;
+  --alert-amber: #f59e0b;
+
+  /* Typography */
+  --text-primary: #f0f6fc;
+  --text-secondary: #8b9eb7;
+  --text-muted: #526580;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Radii & Spacing */
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+}
