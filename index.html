@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Data Center Water Meter | Live Consumption Visualizer</title>
+  <meta name="description" content="Real-time interactive visualization of global data center water consumption, cooling evaporation, and AI water footprints." />
+  
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Modular CSS Blocks -->
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/beaker.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="status-dot" aria-hidden="true"></span>
+        <h1>H<sub>2</sub>O // DATA INFRASTRUCTURE MONITOR</h1>
+      </div>
+      <div class="header-meta">
+        <span class="badge">LIVE TELEMETRY MODEL</span>
+        <button id="btn-methodology" class="ghost-btn" type="button">Sources &amp; Math</button>
+      </div>
+    </header>
+
+    <!-- Main Split Stage -->
+    <main class="stage-grid">
+      
+      <!-- Left Column: The Laboratory Beaker Centerpiece -->
+      <section class="beaker-stage" aria-label="Interactive Water Beaker Visualization">
+        <div class="nozzle-assembly">
+          <div class="nozzle-pipe"></div>
+          <div class="nozzle-tip"></div>
+          <span class="flow-rate-tag" id="flow-rate-tag">142,694 L / sec</span>
+        </div>
+
+        <div class="beaker-wrapper">
+          <!-- HTML5 Canvas for water stream, waves, ripples & bubbles -->
+          <canvas id="beaker-canvas" width="380" height="480"></canvas>
+          
+          <!-- Etched Glass Overlay & Dynamic Liter Graduations -->
+          <div class="beaker-glass-overlay">
+            <div class="beaker-lip"></div>
+            <div class="beaker-specs">
+              <span>BOROSILICATE 3.3</span>
+              <span id="beaker-capacity-label">MAX: 1,000,000 L</span>
+            </div>
+            <ul class="graduation-marks" id="graduation-marks" aria-hidden="true">
+              <!-- Populated dynamically by js/scaleController.js -->
+            </ul>
+          </div>
+        </div>
+
+        <div class="beaker-base-plate">
+          <span>CHAMBER VOLUME: <strong id="current-volume-readout">0 L</strong></span>
+          <button id="btn-drain" class="drain-btn" type="button" title="Empty beaker and reset session timer">
+            Drain Chamber
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Controls, Live Counters & Equivalents -->
+      <aside class="control-panel">
+        
+        <!-- Primary Readout Card -->
+        <div class="glass-card readout-card">
+          <span class="eyebrow" id="readout-eyebrow">GLOBAL CUMULATIVE FLOW (SESSION)</span>
+          <div class="primary-metric">
+            <span id="live-liters-counter" class="mono-num">0</span>
+            <span id="live-liters-unit" class="unit-label">LITERS</span>
+          </div>
+          <p class="metric-subtext" id="metric-subtext">
+            Equivalent to <strong id="equivalent-value">0</strong> <span id="equivalent-label">Olympic swimming pools</span>
+          </p>
+        </div>
+
+        <!-- Mode & Scope Controls -->
+        <div class="glass-card controls-card">
+          <div class="control-group">
+            <label class="control-label">Simulation Mode</label>
+            <div class="segmented-control" role="group" aria-label="Simulation Mode">
+              <button class="seg-btn active" data-mode="live" type="button">Live Global Flow</button>
+              <button class="seg-btn" data-mode="interactive" type="button">Pour Benchmark</button>
+            </div>
+          </div>
+
+          <!-- Live Mode Options -->
+          <div id="live-controls" class="control-group">
+            <label class="control-label">Water Footprint Scope</label>
+            <div class="segmented-control" role="group" aria-label="Water Footprint Scope">
+              <button class="seg-btn active" data-scope="total" type="button">Total (Cooling + Power)</button>
+              <button class="seg-btn" data-scope="direct" type="button">Direct Cooling Only</button>
+            </div>
+
+            <label class="control-label mt-1">Chamber Capacity Scale</label>
+            <div class="segmented-control" role="group" aria-label="Beaker Scale">
+              <button class="seg-btn active" data-scale="1000000" type="button">1M L (10 Sec)</button>
+              <button class="seg-btn" data-scale="10000000" type="button">10M L (1 Min)</button>
+              <button class="seg-btn" data-scale="500000000" type="button">500M L (1 Hr)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Benchmark Mode Options (Hidden by default) -->
+          <div id="interactive-controls" class="control-group hidden">
+            <label class="control-label">Trigger Workload Pour</label>
+            <div class="preset-grid">
+              <button class="preset-btn" data-liters="0.015" data-name="1 AI Text Prompt" type="button">
+                <span class="preset-title">1 AI Text Prompt</span>
+                <span class="preset-val">15 mL (0.015 L)</span>
+              </button>
+              <button class="preset-btn" data-liters="0.5" data-name="25 AI Queries (1 Bottle)" type="button">
+                <span class="preset-title">25 AI Queries</span>
+                <span class="preset-val">0.50 Liters</span>
+              </button>
+              <button class="preset-btn" data-liters="1800000" data-name="1 Hyperscale DC / Day" type="button">
+                <span class="preset-title">1 Hyperscale DC (1 Day)</span>
+                <span class="preset-val">1,800,000 Liters</span>
+              </button>
+              <button class="preset-btn" data-liters="5400000" data-name="Train Large LLM" type="button">
+                <span class="preset-title">Train Frontier LLM</span>
+                <span class="preset-val">5,400,000 Liters</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Breakdown Cards -->
+        <div class="stats-row">
+          <div class="glass-card mini-stat">
+            <span class="eyebrow">DAILY GLOBAL AVG</span>
+            <strong class="mono-num">12.3B L</strong>
+            <span class="stat-note">~3.25 Billion Gallons/day</span>
+          </div>
+          <div class="glass-card mini-stat">
+            <span class="eyebrow">COOLING EVAPORATION</span>
+            <strong class="mono-num">~80%</strong>
+            <span class="stat-note">Lost to atmosphere (non-potable)</span>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- Methodology Modal -->
+  <dialog id="methodology-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Data &amp; Calculation Methodology</h2>
+        <button id="btn-close-modal" class="ghost-btn" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Global Baseline (~4.5 Trillion Liters/Year):</strong> Synthesizes Lawrence Berkeley National Laboratory (LBNL), IEA electricity consumption estimates, and peer-reviewed Water Usage Effectiveness (WUE) studies.</p>
+        <p><strong>Direct vs. Total Footprint:</strong> Direct water accounts for on-site cooling tower evaporation and blowdown (average WUE ~1.8 L/kWh). Total water includes off-site thermoelectric/hydroelectric power generation water intensity.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modular JS Entry Point -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
