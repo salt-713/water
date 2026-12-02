@@ -3,7 +3,16 @@
  */
 import { WATER_METRICS } from '../data/waterMetrics.js';
 
+export function isBeakerFull(state) {
+  return (
+    state.maxCapacityLiters > 0 &&
+    state.cumulativeLiters >= state.maxCapacityLiters
+  );
+}
+
 export function getActiveFlowPerSec(state) {
+  if (isBeakerFull(state)) return 0;
+
   if (state.mode === 'live') {
     return state.scope === 'total'
       ? WATER_METRICS.totalFlowPerSec
@@ -15,20 +24,28 @@ export function getActiveFlowPerSec(state) {
 }
 
 export function stepSimulation(state, deltaSeconds) {
-  if (deltaSeconds <= 0) return;
+  if (deltaSeconds <= 0 || isBeakerFull(state)) return;
 
   if (state.mode === 'live') {
     const flow = getActiveFlowPerSec(state);
-    state.cumulativeLiters += flow * deltaSeconds;
+    state.cumulativeLiters = Math.min(
+      state.maxCapacityLiters,
+      state.cumulativeLiters + flow * deltaSeconds
+    );
   } else if (state.mode === 'interactive' && state.burstRemainingLiters > 0) {
+    const remainingCapacity = Math.max(
+      0,
+      state.maxCapacityLiters - state.cumulativeLiters
+    );
     const pourAmount = Math.min(
       state.burstRemainingLiters,
-      state.burstFlowPerSec * deltaSeconds
+      state.burstFlowPerSec * deltaSeconds,
+      remainingCapacity
     );
     state.cumulativeLiters += pourAmount;
     state.burstRemainingLiters -= pourAmount;
 
-    if (state.burstRemainingLiters <= 0.00001) {
+    if (state.burstRemainingLiters <= 0.00001 || isBeakerFull(state)) {
       state.burstRemainingLiters = 0;
       state.burstFlowPerSec = 0;
     }
@@ -37,14 +54,11 @@ export function stepSimulation(state, deltaSeconds) {
 
 export function getBeakerFillRatio(state) {
   if (state.maxCapacityLiters <= 0) return 0;
-  // Loop visually at 100% so long sessions stay engaging
-  const remainder = state.cumulativeLiters % state.maxCapacityLiters;
-  return state.cumulativeLiters > 0 && remainder === 0
-    ? 1
-    : remainder / state.maxCapacityLiters;
+  return Math.max(0, Math.min(1, state.cumulativeLiters / state.maxCapacityLiters));
 }
 
 export function getFlowIntensity(state) {
+  if (isBeakerFull(state)) return 0;
   const flow = getActiveFlowPerSec(state);
   if (flow <= 0) return 0;
 
